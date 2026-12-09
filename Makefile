@@ -60,21 +60,31 @@ VENDOR_SBATS := $(sort $(foreach x,$(wildcard $(TOPDIR)/data/sbat.*.csv data/sba
 OBJFLAGS =
 SOLIBS =
 
+# Modern binutils (>= ~2.38) dropped the efi-app-* BFD pseudo-targets, which
+# used to produce a PE/COFF image with the EFI Application subsystem set.
+ELF_TARGET_x86_64  = elf64-x86-64
+ELF_TARGET_ia32    = elf32-i386
+ELF_TARGET_aarch64 = elf64-littleaarch64
+PE_TARGET_x86_64   = pei-x86-64
+PE_TARGET_ia32     = pei-i386
+PE_TARGET_aarch64  = pei-aarch64
+EFI_SUBSYSTEM      = efi-app
+
 ifeq ($(ARCH),x86_64)
-	FORMAT = --target efi-app-$(ARCH)
+	FORMAT = -I $(ELF_TARGET_$(ARCH)) -O $(PE_TARGET_$(ARCH)) --subsystem $(EFI_SUBSYSTEM)
 	BUILDFLAGS += -mno-mmx -mno-sse -mno-red-zone -nostdinc \
 		-maccumulate-outgoing-args -DEFI_FUNCTION_WRAPPER \
 		-DGNU_EFI_USE_MS_ABI -I$(shell $(CC) -print-file-name=include)
 endif
 ifeq ($(ARCH),ia32)
-	FORMAT = --target efi-app-$(ARCH)
+	FORMAT = -I $(ELF_TARGET_$(ARCH)) -O $(PE_TARGET_$(ARCH)) --subsystem $(EFI_SUBSYSTEM)
 	BUILDFLAGS += -mno-mmx -mno-sse -mno-red-zone -nostdinc \
 		-maccumulate-outgoing-args -m32 \
 		-I$(shell $(CC) -print-file-name=include)
 endif
 
 ifeq ($(ARCH),aarch64)
-	FORMAT = --target efi-app-$(ARCH)
+	FORMAT = -I $(ELF_TARGET_$(ARCH)) -O $(PE_TARGET_$(ARCH)) --subsystem $(EFI_SUBSYSTEM)
 	BUILDFLAGS += -ffreestanding -I$(shell $(CC) -print-file-name=include)
 endif
 
